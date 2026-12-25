@@ -34,14 +34,17 @@ def blog_post(request, blog):
         commented_data = request.POST
         form = CommentForm(commented_data)
         if form.is_valid():
-            form.save()
+            comment = form.save(commit=False)
+            comment.post = post_data
+            comment.save()
             return HttpResponseRedirect(reverse("blog-post", args=[blog]))
         return render(request, "blog/posts.html",
-                      {"post": post_data, "tags": tag_caption, "comment_form":form_data})
-
-    try:
-       form_data = CommentForm()
-       return render(request, "blog/posts.html",
+                      {"post": post_data, "tags": tag_caption, "comment_form":form})
+    else:
+        try:
+            form_data = CommentForm()
+            return render(request, "blog/posts.html",
                      {"post":post_data, "tags":tag_caption, "comment_form":form_data})
-    except Exception:
-        raise Http404()
+        except Exception:
+            raise Http404()
+        
