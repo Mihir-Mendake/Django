@@ -1,5 +1,6 @@
 from django.shortcuts import render
-from django.http import Http404 , HttpResponseNotFound
+from django.http import Http404 , HttpResponseNotFound , HttpResponseRedirect
+from django.urls import reverse
 from .models import Post
 from .Forms import CommentForm
 
@@ -26,9 +27,19 @@ def blogposts(request):
     return HttpResponse(res_data)
 
 def blog_post(request, blog):
+    post_data = Post.objects.get(slug=blog)
+    tag_caption = post_data.tags.all()
+
+    if request.method == "POST":
+        commented_data = request.POST
+        form = CommentForm(commented_data)
+        if form.is_valid():
+            form.save()
+            return HttpResponseRedirect(reverse("blog-post", args=[blog]))
+        return render(request, "blog/posts.html",
+                      {"post": post_data, "tags": tag_caption, "comment_form":form_data})
+
     try:
-       post_data = Post.objects.get(slug = blog)
-       tag_caption = post_data.tags.all()
        form_data = CommentForm()
        return render(request, "blog/posts.html",
                      {"post":post_data, "tags":tag_caption, "comment_form":form_data})
