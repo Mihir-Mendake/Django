@@ -38,4 +38,8 @@ class Comment(models.Model):
     user_name = models.CharField(max_length=50)
     user_email = models.EmailField()
     comment_text = models.TextField(max_length=500)
-    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    post = models.ForeignKey(Post, on_delete=models.CASCADE , related_name="comments")
+
+
+
+

@@ -29,6 +29,7 @@ def blogposts(request):
 def blog_post(request, blog):
     post_data = Post.objects.get(slug=blog)
     tag_caption = post_data.tags.all()
+    all_comments = post_data.comments.all().order_by("-id")
 
     if request.method == "POST":
         commented_data = request.POST
@@ -39,12 +40,12 @@ def blog_post(request, blog):
             comment.save()
             return HttpResponseRedirect(reverse("blog-post", args=[blog]))
         return render(request, "blog/posts.html",
-                      {"post": post_data, "tags": tag_caption, "comment_form":form})
+                      {"post": post_data, "tags": tag_caption, "comment_form":form, "comments":all_comments})
     else:
         try:
             form_data = CommentForm()
             return render(request, "blog/posts.html",
-                     {"post":post_data, "tags":tag_caption, "comment_form":form_data})
+                     {"post":post_data, "tags":tag_caption, "comment_form":form_data, "comments":all_comments})
         except Exception:
             raise Http404()
         
